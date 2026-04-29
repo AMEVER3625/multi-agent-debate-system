@@ -1,97 +1,160 @@
-# Multi-Agent Debate System（多模型辩论增强推理系统）
+# 🧠 Multi-Agent Debate System  
+**基于异构大模型的对抗性辩论增强推理引擎**
 
-基于异构大模型多角色辩论与证据加权裁决的增强推理自动化系统。通过让 GPT、Claude、Gemini 等不同认知架构的模型扮演“激进分析者/保守审核者/跨领域连接者”进行结构化辩论，大幅降低单模型幻觉，产出可直接用于审计、法务、投资决策的高可信度报告。
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-## 核心特性
+> 让 Claude 的严谨、GPT 的逻辑、Gemini 的全局检索在结构化辩论中相互挑战，  
+> 最终输出一份**带证据链、置信度和对立意见**的审计级报告。
 
-- **异构模型互补**：GPT 强推理 × Claude 文本精审 × Gemini 超长上下文检索
-- **结构化辩论协议**：事实性质疑 → 逻辑一致性攻击 → 遗漏偏见挑战，逐层递进
-- **自适应成本控制**：低分歧任务自动跳过辩论，节省约 50% token 消耗
-- **证据加权裁决**：每条结论附带推理链、引用源、分歧意见、置信度四元组
-- **知识沉淀复用**：历史辩论向量化存储，新任务先检索再推理，越用越准越省
+---
 
-## 项目结构
+## 🩺 核心痛点
+
+- **长链幻觉**：单模型长推理易编造事实，错误层层累积，高风险场景不可信。
+- **无对抗验证**：传统流程只“执行”不“质疑”，缺乏多视角的假设挑战与证据核对。
+- **羊群效应**：简单多模型投票容易趋同，无法暴露根本性盲点。
+
+---
+
+## 🧩 系统逻辑流
 
 ```
-debate_system/
-├── config/                  # 配置文件
-│   ├── model_config.yaml    # 模型端点、角色提示
-│   └── debate_rules.yaml    # 辩论触发条件、评分权重
-├── agents/                  # Agent 模块
-│   ├── base_agent.py        # Agent 基类，LLM 调用封装
-│   ├── role_prompts.py      # 角色提示词工厂
-│   └── model_adapters.py    # 多厂商 API 统一适配
-├── orchestrator/            # 编排核心
-│   ├── router.py            # 领域识别 + 模型分配
-│   ├── debate_loop.py       # 辩论主循环与调度
-│   └── evidence_judge.py    # 证据加权评分算法
-├── memory/                  # 记忆与知识沉淀
-│   ├── debate_store.py      # 辩论历史向量存储
-│   └── distillation.py      # 高共识案例转确定性规则
-├── tools/                   # 工具调用
-│   └── mcp_tools.py         # 搜索、知识库等 MCP 工具封装
-├── output/                  # 报告生成
-│   └── report_builder.py    # 结构化审计报告输出
-├── app.py                   # 入口：FastAPI 服务
-├── requirements.txt         # Python 依赖
-├── .env.example             # 环境变量模板
-└── README.md                # 本文件
+用户输入 → 领域识别 → 分配 3 个异质 Agent 独立推理
+                        ↓
+                 低分歧？ ──────→ 跳过辩论，直接输出
+                        │ 高分歧
+                        ↓
+              多轮对抗性辩论（事实/逻辑/遗漏三层攻击）
+                        ↓
+                  证据加权裁判（EWSC 评分）
+                        ↓
+              审计级报告（结论 + 推理链 + 证据源 + 分歧意见）
 ```
 
-## 快速开始
+---
 
-### 1. 环境准备
+## ✨ 核心特性
 
-确保主机已安装 Python 3.10+，然后：
+| 特性 | 实现方案 |
+|------|---------|
+| **异构模型互补** | GPT‑5.4 (推理) × Claude Opus (文本精审) × Gemini 3.1 (2M 上下文检索) |
+| **结构化辩论协议** | 苏格拉底式反诘：事实质疑 → 逻辑一致性攻击 → 遗漏偏见挑战 |
+| **自适应成本控制** | 低分歧自动跳过，token 消耗降低 ≈50% |
+| **证据加权裁决** | EWSC 算法：证据支持度 × 逻辑连贯性 × 事实准确性 |
+| **记忆与蒸馏** | 历史辩论向量存储 + 高共识案例蒸馏为确定性规则 |
+| **全本地 / 混合部署** | 支持 Ollama 本地模型 + 云端 API 任意组合 |
 
+---
+
+## 📁 项目结构
+
+```
+.
+├── config/              # YAML 配置（模型端点、角色、辩论规则）
+├── agents/              # Agent 封装（适配层、提示词工厂、基类）
+├── orchestrator/        # 核心调度（路由、辩论循环、证据评分）
+├── memory/              # 向量存储 & 知识蒸馏
+├── tools/               # 外部工具（搜索、知识库等 MCP 接口）
+├── output/              # 报告生成器（JSON / Markdown）
+├── app.py               # FastAPI 主入口
+├── requirements.txt
+└── .env.example
+```
+
+---
+
+## ⚡ 快速开始
+
+### 1. 获取代码
+```bash
+git clone https://github.com/你的用户名/multi-agent-debate-system.git
+cd multi-agent-debate-system
+```
+或直接下载 ZIP 解压。
+
+### 2. 安装依赖
 ```bash
 python -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 2. 配置 API 密钥
-
+### 3. 配置模型
 ```bash
-cp .env.example .env
-# 编辑 .env 文件，填入各模型的真实 API Key
+cp .env.example .env        # 填入你的 API Key（可选一个或多个）
+```
+若使用**本地 Ollama**，修改 `config/model_config.yaml` 对应角色添加：
+```yaml
+base_url: http://localhost:11434/v1   # Ollama 地址
+api_key: ollama
 ```
 
-### 3. 启动服务
-
+### 4. 启动服务
 ```bash
 python app.py
 ```
+访问 [http://localhost:8000/docs](http://localhost:8000/docs) 进入交互式 API 文档。
 
-服务默认运行在 `http://localhost:8000`。
-
-### 4. 提交任务
-
+**快速测试：**
 ```bash
 curl -X POST http://localhost:8000/debate \
   -H "Content-Type: application/json" \
-  -d '{
-    "domain": "legal_contract",
-    "query": "请审查以下合同条款：甲方应在收到货物后30日内付款，逾期每日加收0.5%滞纳金。",
-    "context": "买方立场，适用中国合同法"
-  }'
+  -d '{"domain":"legal_contract","query":"审查条款：逾期每日加收0.5%滞纳金是否合法？","output_format":"markdown"}'
 ```
 
-返回结构化审计报告，包含结论、推理链、证据引用、分歧标注及置信度。
+---
 
-## 适用领域
+## 🧪 适用场景
 
 | 领域 | 示例任务 |
 |------|---------|
-| 法律合同审查 | 条款风险识别、跨文档一致性检查 |
-| 财务异常归因 | 利润波动因素逐层下钻审计 |
-| 代码逻辑审查 | PR 缺陷检测、需求偏离检查 |
-| 合规性审核 | 监管条文匹配、例外场景穷举 |
+| 🏛️ 法律合同 | 条款风险识别、跨文件一致性审查 |
+| 📊 财务审计 | 利润波动归因、数据矛盾点定位 |
+| 🐞 代码审查 | 逻辑缺陷、需求偏离检测 |
+| 🛡️ 合规风控 | 监管条文匹配、例外场景穷举 |
 
-## 辩论逻辑简述
+---
 
-1. **领域识别** → 自动匹配模型组合
-2. **独立推理** → 3~5 个 Agent 并行生成推理链 + 证据
-3. **分歧判断** → 低分歧跳过辩论，高分歧进入多轮反诘
-4. **证据加权裁决** → 裁判综合证据、逻辑、事实给出最终评分
-5. **审计报告输出** → 附带全链路可追溯引用
+## 🔬 辩论效果示例
+
+**问题**：某合同中“逾期每日加收0.5%滞纳金”是否有效？
+
+```
+激进者 (GPT‑5.4)   ：年化182.5%，远超民间借贷四倍LPR上限，引用《民法典》§585。
+保守者 (Claude)    ：需核对是否为格式条款，提醒注意未履行催告程序的风险。
+连接者 (Gemini)    ：在附件五中发现已另行约定最高上限15%，与原条款冲突。
+裁判               ：三方指出的冲突优先级为：附件五 > 主合同，建议修改主合同。
+置信度             ：0.94
+```
+
+> 最终报告中你会得到完整的推理链、引用条款和分歧清单，可直接归档。
+
+---
+
+## 📚 技术栈
+
+- **编排**：asyncio + 原生 Python 调度
+- **接口**：FastAPI + Pydantic
+- **存储**：ChromaDB (向量记忆) + JSON (规则)
+- **模型适配**：openai / anthropic / google-generativeai SDK
+
+---
+
+## 🔮 路线图
+
+- [ ] 实时分歧度计算 (embedding 比较)
+- [ ] 前端可视化面板
+- [ ] 工具链深度集成 (SQL、OA、ERP)
+- [ ] Docker 一键部署
+
+---
+
+## 📄 开源协议
+
+MIT License
+
+---
+
+💬 欢迎 Star ⭐ 和提 Issue 交流！
+```
