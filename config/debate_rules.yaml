@@ -1,0 +1,19 @@
+debate:
+  skip_conditions:
+    min_confidence: 0.9         # 所有 agent 置信度均高于此值
+    max_divergence: 0.15        # 语义分歧度低于此值
+  max_turns: 3                  # 最多辩论轮次
+  critique_levels:
+    - factual_accuracy
+    - logical_consistency
+    - omission_and_bias
+
+scoring:
+  evidence_weight: 0.5
+  consistency_weight: 0.3
+  accuracy_weight: 0.2
+
+output:
+  formats:
+    - json
+    - markdown

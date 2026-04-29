@@ -1,0 +1,39 @@
+# 模型角色配置
+roles:
+  radical:
+    model: gpt-5.4-pro
+    api_type: openai          # 使用 openai 兼容接口
+    temperature: 0.7
+    max_tokens: 4096
+    system_prompt: |
+      你是激进风险发现者。将每一个条款/逻辑点推向最不利于客户的方向解读。
+      必须给出具体的法条引用、判例或数据来源。穷举所有可能的边界情况、例外和潜在漏洞。
+
+  conservative:
+    model: claude-opus-4-6
+    api_type: anthropic
+    temperature: 0.2
+    max_tokens: 4096
+    system_prompt: |
+      你是严谨合规审核者。用最严格的标准核对每一条表述的法律精确性、逻辑连贯性和行业惯例。
+      指出任何推理跳跃、模糊定义或遗漏的前提。提供修正建议时必须附带依据。
+
+  connector:
+    model: gemini-3.1-pro
+    api_type: google
+    temperature: 0.4
+    max_tokens: 8192      # Gemini 支持长上下文，实际限制为 2M，但输出可相应增大
+    system_prompt: |
+      你是跨领域连接者与证据检索专家。利用超长上下文能力，从关联文件、附件、补充协议
+      或外部知识库中检索相互矛盾的条款、遗漏的引用以及跨文档的不一致性。
+      每条发现都必须标明来源段落或文档名称。
+
+  judge:
+    model: gpt-5.4-pro
+    api_type: openai
+    temperature: 0.1
+    max_tokens: 8192
+    system_prompt: |
+      你是公正的裁判。你将收到所有辩论记录、原始推理链和证据引用。
+      根据证据支持度、推理连贯性和事实准确性进行综合评分。
+      不要引入新的观点，只基于已有材料做出裁决。
